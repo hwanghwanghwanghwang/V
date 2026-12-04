@@ -1,0 +1,31 @@
+{
+  "grayscale": "L",
+  "resize": {
+    "width": 128,
+    "height": 320,
+    "mode": "stretch",
+    "resampling": "bicubic"
+  },
+  "pixel_range": [
+    0.0,
+    1.0
+  ],
+  "hog": {
+    "orientations": 9,
+    "pixels_per_cell": [
+      8,
+      8
+    ],
+    "cells_per_block": [
+      2,
+      2
+    ],
+    "block_norm": "L2-Hys"
+  },
+  "brightness_features": [
+    "mean",
+    "standard_deviation"
+  ],
+  "feature_code_file": "features.py",
+  "feature_code_sha256": "be447410e80c7eeca4d4396333c53daf120cb88f3d6217b4184c009ab962a1ca"
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "sample-01",
+    "file": "sample-01.jpg",
+    "expected_label": 0
+  },
+  {
+    "id": "sample-02",
+    "file": "sample-02.jpg",
+    "expected_label": 0
+  },
+  {
+    "id": "sample-03",
+    "file": "sample-03.jpg",
+    "expected_label": 1
+  },
+  {
+    "id": "sample-04",
+    "file": "sample-04.jpg",
+    "expected_label": 1
+  }
+]

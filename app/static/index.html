@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f8">
+    <title>표면 검사 대시보드</title>
+    <link rel="stylesheet" href="/static/style.css">
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="표면 검사 대시보드 홈">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>Surface Check <small>교육용 검사 대시보드</small></span>
+        </a>
+        <span id="service-status" class="service-status" role="status">모델 확인 중</span>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">METAL SURFACE · PRACTICE MODE</p>
+        <h1>사진으로 표면 상태를 확인하세요</h1>
+        <p class="intro-copy">사진을 선택하거나 카메라로 촬영하면 학습된 모델이 정상·불량을 분류합니다.</p>
+        <div class="notice" role="note">
+          <span aria-hidden="true">!</span>
+          <p><strong>교육용 모델 안내</strong> 이 모델은 KolektorSDD 금속 표면 데이터로 학습했습니다. 임의 제품의 품질을 보증하지 않으며, 생산·안전 판정에 사용하지 마세요.</p>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="이미지 검사">
+        <div class="panel controls">
+          <div class="section-heading">
+            <span class="step">01</span>
+            <div>
+              <h2>검사 이미지</h2>
+              <p>이미지를 올리거나 예제를 골라보세요.</p>
+            </div>
+          </div>
+
+          <label class="upload-zone" for="image-file">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <strong>사진 파일 선택</strong>
+            <span>JPG 또는 PNG · 최대 15 MB</span>
+            <input id="image-file" type="file" accept="image/jpeg,image/png">
+          </label>
+
+          <div class="divider"><span>또는</span></div>
+
+          <div class="camera-controls">
+            <button id="open-camera" class="button button-secondary" type="button">카메라 열기</button>
+            <button id="close-camera" class="button button-quiet" type="button" disabled>닫기</button>
+          </div>
+          <video id="camera-video" class="camera-video" autoplay playsinline hidden></video>
+          <button id="capture-photo" class="button button-secondary capture-button" type="button" hidden>촬영하기</button>
+          <p id="camera-message" class="helper-text" aria-live="polite">카메라는 localhost 또는 HTTPS 환경에서 사용할 수 있습니다.</p>
+
+          <label class="field-label" for="sample-select">사전 지정 예제</label>
+          <select id="sample-select" class="sample-select">
+            <option value="">예제를 불러오는 중…</option>
+          </select>
+
+          <button id="predict-button" class="button button-primary" type="button" disabled>이미지 판정</button>
+          <p id="error-message" class="error-message" role="alert"></p>
+        </div>
+
+        <div class="panel preview-panel">
+          <div class="section-heading preview-heading">
+            <span class="step">02</span>
+            <div>
+              <h2>검사 미리보기</h2>
+              <p id="preview-caption">선택한 사진이 여기에 표시됩니다.</p>
+            </div>
+          </div>
+          <div id="preview-empty" class="preview-empty">
+            <span class="image-placeholder" aria-hidden="true">▧</span>
+            <span>검사할 이미지를 선택하세요</span>
+          </div>
+          <img id="image-preview" class="image-preview" alt="검사할 표면 이미지 미리보기" hidden>
+
+          <section id="result-card" class="result-card" aria-live="polite" hidden>
+            <div class="result-topline">
+              <span class="step">03</span>
+              <span id="result-tag" class="result-tag">모델 판정</span>
+            </div>
+            <div class="verdict-row">
+              <h3 id="verdict">—</h3>
+              <span id="verdict-mark" class="verdict-mark" aria-hidden="true"></span>
+            </div>
+            <div class="score-row">
+              <span>분류 점수 · 보정 확률 아님</span>
+              <strong id="score">—</strong>
+            </div>
+            <div class="score-track"><span id="score-bar"></span></div>
+            <p id="threshold-note" class="helper-text">점수는 정확도나 보정된 실제 불량 확률이 아닙니다.</p>
+            <button id="reveal-answer" class="button button-quiet answer-button" type="button" hidden>예제 정답 확인</button>
+            <p id="answer-message" class="answer-message" aria-live="polite"></p>
+          </section>
+
+          <section id="report-section" class="report-section" hidden>
+            <div class="report-heading">
+              <span class="step">04</span>
+              <div>
+                <h2>보고서 초안</h2>
+                <p>연습 초안 또는 Gemini 초안을 만들고 직접 수정하세요.</p>
+              </div>
+            </div>
+            <label class="field-label" for="product-name">제품명 <span>선택</span></label>
+            <input id="product-name" class="text-field" type="text" maxlength="120" autocomplete="off" placeholder="예: 금속 브래킷">
+            <label class="field-label" for="inspection-memo">검사 메모 <span>선택</span></label>
+            <textarea id="inspection-memo" class="text-field memo-field" maxlength="2000" rows="3" placeholder="현장에서 확인한 내용만 입력하세요."></textarea>
+
+            <label class="field-label" for="gemini-key">Gemini API 키 <span>브라우저 메모리에서만 유지</span></label>
+            <div class="key-row">
+              <input id="gemini-key" class="text-field" type="password" autocomplete="new-password" spellcheck="false" placeholder="AI 초안 생성 시에만 입력">
+              <button id="clear-key" class="button button-quiet" type="button">키 지우기</button>
+            </div>
+            <p class="privacy-note">Gemini에는 검사 판정·분류 점수·제품명·메모만 전송합니다. 사진·파일명·마스크는 보내지 않습니다. 무료 티어 요청 내용은 Google 제품 개선에 사용될 수 있으니 민감한 사내 정보는 입력하지 마세요.</p>
+            <label class="consent-row">
+              <input id="external-consent" type="checkbox">
+              <span>외부 Gemini API 전송 및 무료 티어 데이터 처리 안내를 확인했습니다.</span>
+            </label>
+            <div class="report-actions">
+              <button id="practice-draft" class="button button-secondary" type="button">연습 초안 만들기</button>
+              <button id="gemini-draft" class="button button-primary" type="button">Gemini 초안 생성</button>
+            </div>
+            <p id="report-status" class="report-status" role="status"></p>
+            <div id="draft-editor" hidden>
+              <div class="draft-label-row">
+                <label class="field-label" for="draft-text">편집 가능한 초안</label>
+                <span id="draft-source" class="draft-source"></span>
+              </div>
+              <textarea id="draft-text" class="text-field draft-field" maxlength="12000" rows="10"></textarea>
+              <label class="consent-row review-row">
+                <input id="review-confirmation" type="checkbox">
+                <span>내용을 직접 수정·검토했고 Word 보고서로 다운로드할 준비가 되었습니다.</span>
+              </label>
+              <button id="download-word" class="button button-primary" type="button" disabled>검토 완료 보고서 다운로드 (.docx)</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <footer>
+        <span>Metal surface educational model</span>
+        <span>결과는 참고용이며 사람이 확인해야 합니다.</span>
+      </footer>
+    </main>
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
